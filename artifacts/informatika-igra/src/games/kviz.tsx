@@ -9,14 +9,15 @@ interface Props {
   onScore: (points: number, completed: boolean) => void;
 }
 
+const LABELS = ["A", "B", "C", "D"];
+
 export function KvizGame({ onScore }: Props) {
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
-  const [hintShown, setHintShown] = useState(false);
-  const [hintUsed, setHintUsed] = useState(false);
+  const [hints, setHints] = useState<string[]>([]);
   const [showComplete, setShowComplete] = useState(false);
   const [answered, setAnswered] = useState(false);
 
@@ -29,12 +30,10 @@ export function KvizGame({ onScore }: Props) {
     setAnswered(true);
 
     if (idx === question.correct) {
-      const pts = 10;
-      setScore((s) => s + pts);
+      setScore((s) => s + 10);
       setShowCelebration(true);
     } else {
-      const pts = -5;
-      setScore((s) => Math.max(0, s + pts));
+      setScore((s) => Math.max(0, s - 5));
       setShowWrong(true);
     }
   };
@@ -47,29 +46,26 @@ export function KvizGame({ onScore }: Props) {
       setCurrentQ((q) => q + 1);
       setSelected(null);
       setAnswered(false);
-      setHintShown(false);
-      setHintUsed(false);
+      setHints([]);
     }
   };
 
   const handleHint = () => {
-    if (hintUsed) return;
-    setHintUsed(true);
-    setHintShown(true);
     setScore((s) => Math.max(0, s - 5));
+    setHints((h) => [...h, question.hint]);
   };
 
   return (
     <div className="flex flex-col h-full">
-      <GameHeader title="Kviz" score={score} onHint={handleHint} hintUsed={hintUsed} />
-      <Celebration show={showCelebration} message="Tocno!" points={10} onDone={() => { setShowCelebration(false); handleNext(); }} />
+      <GameHeader title="Kviz" score={score} onHint={handleHint} />
+      <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => { setShowCelebration(false); handleNext(); }} />
       <WrongAnimation show={showWrong} onDone={() => { setShowWrong(false); handleNext(); }} />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />
 
       <div className="flex-1 p-4 flex flex-col gap-4 max-w-xl mx-auto w-full">
         {/* Progress */}
         <div className="flex items-center gap-3">
-          <div className="flex-1 bg-muted/50 rounded-full h-2 overflow-hidden">
+          <div className="flex-1 bg-muted/50 rounded-full h-3 overflow-hidden">
             <motion.div
               className="h-full bg-primary rounded-full"
               initial={{ width: 0 }}
@@ -77,7 +73,7 @@ export function KvizGame({ onScore }: Props) {
               transition={{ duration: 0.5 }}
             />
           </div>
-          <span className="text-sm font-bold text-muted-foreground">{currentQ + 1}/{QUIZ_QUESTIONS.length}</span>
+          <span className="text-base font-black text-muted-foreground">{currentQ + 1}/{QUIZ_QUESTIONS.length}</span>
         </div>
 
         <AnimatePresence mode="wait">
@@ -88,18 +84,19 @@ export function KvizGame({ onScore }: Props) {
             exit={{ opacity: 0, x: -40 }}
             className="flex flex-col gap-4"
           >
-            <div className="bg-card border border-border/50 rounded-2xl p-6 text-center">
-              <p className="text-xl font-display font-black text-white leading-tight">{question.question}</p>
+            <div className="bg-card border-2 border-border/50 rounded-2xl p-6 text-center">
+              <p className="text-2xl font-display font-black text-white leading-tight">{question.question}</p>
             </div>
 
-            {hintShown && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-accent/10 border border-accent/30 rounded-xl px-4 py-3 text-sm text-accent font-bold"
-              >
-                Savjet: {question.hint}
-              </motion.div>
+            {hints.length > 0 && (
+              <div className="space-y-1">
+                {hints.map((h, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                    className="bg-accent/10 border border-accent/30 rounded-xl px-4 py-3 text-base text-accent font-bold">
+                    💡 Savjet {i + 1}: {h}
+                  </motion.div>
+                ))}
+              </div>
             )}
 
             <div className="grid grid-cols-1 gap-3">
@@ -108,9 +105,9 @@ export function KvizGame({ onScore }: Props) {
                 const isSelected = idx === selected;
                 let cls = "w-full p-4 rounded-2xl border-2 text-left font-bold text-base transition-all ";
                 if (!answered) {
-                  cls += "border-border/50 bg-card/60 hover:border-primary/50 hover:bg-primary/10 cursor-pointer";
+                  cls += "border-border/50 bg-card/60 hover:border-primary/60 hover:bg-primary/10 cursor-pointer";
                 } else if (isCorrect) {
-                  cls += "border-green-500 bg-green-500/20 text-green-400";
+                  cls += "border-green-400 bg-green-500/20 text-green-300";
                 } else if (isSelected) {
                   cls += "border-destructive bg-destructive/20 text-destructive";
                 } else {
@@ -126,11 +123,16 @@ export function KvizGame({ onScore }: Props) {
                     onClick={() => handleAnswer(idx)}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center text-sm font-black flex-shrink-0">
-                        {["A", "B", "C", "D"][idx]}
+                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black flex-shrink-0 ${
+                        !answered ? "bg-muted/60" :
+                        isCorrect ? "bg-green-500/30 text-green-300" :
+                        isSelected ? "bg-destructive/30 text-destructive" :
+                        "bg-muted/30"
+                      }`}>
+                        {LABELS[idx]}
                       </span>
-                      <span>{opt}</span>
-                      {answered && isCorrect && <CheckCircle className="w-5 h-5 ml-auto text-green-500" />}
+                      <span className="text-base">{opt}</span>
+                      {answered && isCorrect && <CheckCircle className="w-5 h-5 ml-auto text-green-400" />}
                       {answered && isSelected && !isCorrect && <XCircle className="w-5 h-5 ml-auto text-destructive" />}
                     </div>
                   </motion.button>

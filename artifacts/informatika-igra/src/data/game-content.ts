@@ -12,7 +12,7 @@ export const LEVELS = [
 ];
 
 export const WORD_SEARCH_WORDS = [
-  { word: "MIS", hint: "Pokazivački uređaj" },
+  { word: "MIŠ", hint: "Pokazivački uređaj" },
   { word: "EKRAN", hint: "Zaslon računala" },
   { word: "RAM", hint: "Radna memorija" },
   { word: "CPU", hint: "Procesor" },
@@ -21,7 +21,7 @@ export const WORD_SEARCH_WORDS = [
   { word: "DISK", hint: "Uređaj za pohranu" },
   { word: "VIRUS", hint: "Zlonamjerni program" },
   { word: "KLIK", hint: "Akcija mišem" },
-  { word: "PIXEL", hint: "Najmanji element slike" },
+  { word: "PIKSEL", hint: "Najmanji element slike" },
 ];
 
 export const MEMORY_PAIRS = [
@@ -45,7 +45,7 @@ export const HANGMAN_WORDS = [
   { word: "DATOTEKA", hint: "Pohranjen dokument" },
   { word: "MAPA", hint: "Direktorij datoteka" },
   { word: "VIRUS", hint: "Štetni program" },
-  { word: "PISAC", hint: "Uređaj za ispis" },
+  { word: "PISAČ", hint: "Uređaj za ispis" },
 ];
 
 export const SORT_CATEGORIES = {
@@ -67,7 +67,7 @@ export const SORT_CATEGORIES = {
 
 export const CROSSWORD_DATA = {
   words: [
-    { word: "MIS", clue: "Pokazivački uređaj (3)", row: 2, col: 0, direction: "across" as const },
+    { word: "MIŠ", clue: "Pokazivački uređaj (3)", row: 2, col: 0, direction: "across" as const },
     { word: "MONITOR", clue: "Zaslon računala (7)", row: 0, col: 2, direction: "down" as const },
     { word: "RAM", clue: "Radna memorija (3)", row: 4, col: 2, direction: "across" as const },
     { word: "CPU", clue: "Procesor (3)", row: 1, col: 5, direction: "down" as const },
@@ -142,12 +142,12 @@ export const MILIONAR_QUESTIONS = [
   { question: "Što je tipkovnica?", options: ["Izlazni uređaj", "Pohrana", "Ulazni uređaj", "Mreža"], correct: 2, value: 200, hint: "Ima tipke s pismenima." },
   { question: "Što je monitor?", options: ["Ulazni uređaj", "Izlazni uređaj", "Pohrana", "Procesor"], correct: 1, value: 500, hint: "Na njemu vidimo sliku." },
   { question: "Što znači 'CPU'?", options: ["Color Processing Unit", "Central Processing Unit", "Computer Power Unit", "Core Program Utility"], correct: 1, value: 1000, hint: "C = Central, P = Processing, U = Unit" },
-  { question: "Koji je operacijski sustav Appleov?", options: ["Windows", "Linux", "macOS", "Android"], correct: 2, value: 2000, hint: "Koriste ga Mac računala." },
+  { question: "Koji operacijski sustav koriste Apple računala?", options: ["Windows", "Linux", "macOS", "Android"], correct: 2, value: 2000, hint: "Koriste ga Mac računala." },
   { question: "Što je RAM?", options: ["Tvrdi disk", "Procesor", "Radna memorija", "Grafička kartica"], correct: 2, value: 4000, hint: "Privremena memorija za pokrenute programe." },
   { question: "Koji protokol koristimo za web?", options: ["FTP", "SMTP", "HTTP", "SSH"], correct: 2, value: 8000, hint: "HyperText Transfer Protocol" },
   { question: "Što je baza podataka?", options: ["Vrsta virusa", "Organizirana zbirka podataka", "Operacijski sustav", "Mrežni protokol"], correct: 1, value: 16000, hint: "Primjeri su MySQL i PostgreSQL." },
   { question: "Što je algoritam?", options: ["Matematička formula", "Niz koraka za rješavanje problema", "Vrsta računala", "Mrežni uređaj"], correct: 1, value: 32000, hint: "Skup uputa koje računalo slijedi." },
-  { question: "Što je enkriptiranje?", options: ["Brisanje podataka", "Pretvaranje podataka u šifrirani oblik", "Kopiranje podataka", "Komprimiranje podataka"], correct: 1, value: 64000, hint: "Štiti podatke od neovlaštenog pristupa." },
+  { question: "Što je kriptiranje?", options: ["Brisanje podataka", "Pretvaranje podataka u šifrirani oblik", "Kopiranje podataka", "Komprimiranje podataka"], correct: 1, value: 64000, hint: "Štiti podatke od neovlaštenog pristupa." },
   { question: "Što je IPv4 adresa?", options: ["Vrsta virusa", "Identifikator uređaja u mreži", "Programski jezik", "Baza podataka"], correct: 1, value: 125000, hint: "Npr. 192.168.1.1" },
   { question: "Što je strojno učenje?", options: ["Učenje tipkanja", "Grana UI gdje algoritmi uče iz podataka", "Programiranje robota", "Vrsta mreže"], correct: 1, value: 1000000, hint: "Grana umjetne inteligencije." },
 ];
@@ -155,53 +155,53 @@ export const MILIONAR_QUESTIONS = [
 export const ESCAPE_PUZZLES = [
   {
     id: 1,
-    title: "Binarni kod",
-    description: "Dekodiraaj ovu binarnu poruku:",
-    content: "01000001",
-    question: "Što ova binarna vrijednost predstavlja?",
-    options: ["A", "B", "C", "D"],
-    correct: 0,
-    hint: "65 u dekadskom sustavu je slovo A u ASCII tablici.",
+    title: "Binarni broj",
+    description: "Dekodiraj ovaj binarni broj:",
+    content: "1010",
+    question: "Koji decimalni broj to predstavlja?",
+    options: ["8", "9", "10", "12"],
+    correct: 2,
+    hint: "1×8 + 0×4 + 1×2 + 0×1 = ?",
   },
   {
     id: 2,
     title: "Tipkovnički prečaci",
-    description: "Koji prečac koristimo za kopiranje?",
+    description: "Koji prečac koristimo za KOPIRANJE?",
     content: "CTRL + ?",
     question: "Koji gumb ide na mjesto '?'?",
     options: ["X", "C", "V", "Z"],
     correct: 1,
-    hint: "C kao 'Copy' - kopiranje.",
+    hint: "C kao 'Copy' (kopiranje na engleskom).",
   },
   {
     id: 3,
-    title: "Logička vrata",
-    description: "Vrijedi li ova logička operacija?",
-    content: "ISTINA AND LAŽI = ?",
-    question: "Koji je rezultat?",
-    options: ["ISTINA", "LAŽI", "Neodređeno", "Pogreška"],
+    title: "Logička operacija",
+    description: "Izračunaj logičku operaciju:",
+    content: "ISTINA I ISTINA = ?",
+    question: "Koji je rezultat operacije AND?",
+    options: ["LAŽ", "ISTINA", "Neodređeno", "Pogreška"],
     correct: 1,
     hint: "AND vraća ISTINU samo ako su OBA uvjeta istinita.",
   },
   {
     id: 4,
-    title: "Hex boje",
-    description: "Koji hex kod predstavlja crvenu boju?",
-    content: "#??0000",
-    question: "Koji par heksadecimalnih znakova nedostaje?",
-    options: ["00", "FF", "AA", "CC"],
+    title: "Kratice",
+    description: "Što znači kratica 'HW'?",
+    content: "HW = ?",
+    question: "HW je kratica za...",
+    options: ["Hard Work", "Hardware", "Home Wireless", "High Web"],
     correct: 1,
-    hint: "Maksimalna vrijednost u hex sustavu je FF.",
+    hint: "Suprotno od SW (Software).",
   },
   {
     id: 5,
-    title: "Mreža",
-    description: "Koja klasa IP adrese počinje s 192.168?",
-    content: "192.168.1.1",
-    question: "Ovo je _____ mreža.",
-    options: ["Javna", "Privatna", "Virtualna", "Globalna"],
-    correct: 1,
-    hint: "192.168.x.x su rezervirane za lokalne privatne mreže.",
+    title: "Pohrana podataka",
+    description: "Koliko bajtova ima 1 kilobajt?",
+    content: "1 KB = ? B",
+    question: "Koliko je to bajtova?",
+    options: ["100", "500", "1000", "1024"],
+    correct: 3,
+    hint: "U računalnoj tehnici koristimo potencije broja 2.",
   },
 ];
 
@@ -209,5 +209,33 @@ export const TYPING_WORDS = [
   "tipkovnica", "procesor", "memorija", "monitor", "internet",
   "program", "datoteka", "operacijski", "sustav", "mreža",
   "pisač", "skener", "zvučnik", "mikrofon", "grafika",
-  "algoritam", "baza", "podataka", "sigurnost", "lozinka",
+  "algoritam", "baza", "podatak", "sigurnost", "lozinka",
+];
+
+export const PACMAN_QUESTIONS = [
+  {
+    question: "Što je miš?",
+    correctAnswer: "Ulazni uređaj",
+    wrongAnswer: "Izlazni uređaj",
+  },
+  {
+    question: "Što znači RAM?",
+    correctAnswer: "Radna memorija",
+    wrongAnswer: "Tvrdi disk",
+  },
+  {
+    question: "Koji je mozak računala?",
+    correctAnswer: "CPU",
+    wrongAnswer: "USB",
+  },
+  {
+    question: "Što je monitor?",
+    correctAnswer: "Izlazni uređaj",
+    wrongAnswer: "Ulazni uređaj",
+  },
+  {
+    question: "Što je WiFi?",
+    correctAnswer: "Bežična mreža",
+    wrongAnswer: "Vrsta virusa",
+  },
 ];

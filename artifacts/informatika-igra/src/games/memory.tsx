@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useCallback } from "react";
+import { motion } from "framer-motion";
 import { MEMORY_PAIRS } from "@/data/game-content";
-import { Celebration, LevelCompleteOverlay } from "@/components/celebration";
+import { Celebration, WrongAnimation, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
 
 interface Props {
@@ -20,6 +20,7 @@ interface Card {
 export function MemoryGame({ onScore }: Props) {
   const [score, setScore] = useState(0);
   const [showCelebration, setShowCelebration] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState(false);
@@ -50,23 +51,25 @@ export function MemoryGame({ onScore }: Props) {
       const [a, b] = newSelected.map((s) => cards.find((c) => c.id === s)!);
       setTimeout(() => {
         if (a.pairId === b.pairId && a.type !== b.type) {
-          setCards((cs) => cs.map((c) => newSelected.includes(c.id) ? { ...c, matched: true } : c));
+          const updatedCards = cards.map((c) => newSelected.includes(c.id) ? { ...c, matched: true } : c);
+          setCards(updatedCards);
           setScore((s) => s + 10);
           setShowCelebration(true);
-          const allMatched = cards.filter((c) => !c.matched && !newSelected.includes(c.id)).length === 0;
+          const allMatched = updatedCards.every((c) => c.matched);
           if (allMatched) {
             setTimeout(() => {
               setShowComplete(true);
               onScore(score + 10, true);
-            }, 2000);
+            }, 1500);
           }
         } else {
           setCards((cs) => cs.map((c) => newSelected.includes(c.id) ? { ...c, flipped: false } : c));
           setScore((s) => Math.max(0, s - 5));
+          setShowWrong(true);
         }
         setSelected([]);
         setLocked(false);
-      }, 1000);
+      }, 900);
     }
   };
 
@@ -75,12 +78,13 @@ export function MemoryGame({ onScore }: Props) {
   return (
     <div className="flex flex-col h-full">
       <GameHeader title="Memory" score={score} />
-      <Celebration show={showCelebration} message="Par!" points={10} onDone={() => setShowCelebration(false)} />
+      <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => setShowCelebration(false)} />
+      <WrongAnimation show={showWrong} onDone={() => setShowWrong(false)} />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />
 
       <div className="p-4 flex flex-col gap-4 max-w-xl mx-auto w-full flex-1">
-        <div className="text-center text-sm text-muted-foreground font-bold">
-          Pronađeno parova: {matchedCount}/{MEMORY_PAIRS.length}
+        <div className="text-center text-base font-black text-muted-foreground">
+          Pronađeni parovi: <span className="text-primary">{matchedCount}/{MEMORY_PAIRS.length}</span>
         </div>
 
         <div className="grid grid-cols-4 gap-2">
@@ -88,23 +92,23 @@ export function MemoryGame({ onScore }: Props) {
             <motion.div
               key={card.id}
               className="relative cursor-pointer"
-              style={{ perspective: 500 }}
+              style={{ perspective: 600 }}
               onClick={() => handleFlip(card.id)}
               whileHover={{ scale: card.flipped || card.matched ? 1 : 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
               <motion.div
                 animate={{ rotateY: card.flipped || card.matched ? 0 : 180 }}
-                transition={{ duration: 0.4 }}
+                transition={{ duration: 0.35 }}
                 style={{ transformStyle: "preserve-3d" }}
                 className="relative w-full"
               >
                 {/* Front */}
                 <div
-                  className={`rounded-xl p-2 aspect-square flex items-center justify-center text-xs font-black text-center leading-tight border-2 ${
+                  className={`rounded-xl p-2 aspect-square flex items-center justify-center text-sm font-black text-center leading-tight border-2 ${
                     card.matched
-                      ? "border-green-500 bg-green-500/20 text-green-400"
-                      : "border-primary/50 bg-primary/10 text-white"
+                      ? "border-green-400 bg-green-500/25 text-green-300"
+                      : "border-primary/60 bg-primary/15 text-white"
                   }`}
                   style={{ backfaceVisibility: "hidden" }}
                 >
@@ -112,10 +116,10 @@ export function MemoryGame({ onScore }: Props) {
                 </div>
                 {/* Back */}
                 <div
-                  className="absolute inset-0 rounded-xl aspect-square flex items-center justify-center border-2 border-border/50 bg-card"
+                  className="absolute inset-0 rounded-xl aspect-square flex items-center justify-center border-2 border-muted/50 bg-card"
                   style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                 >
-                  <div className="w-8 h-8 text-muted-foreground/40 font-black text-2xl">?</div>
+                  <span className="text-3xl font-black text-muted-foreground/40">?</span>
                 </div>
               </motion.div>
             </motion.div>

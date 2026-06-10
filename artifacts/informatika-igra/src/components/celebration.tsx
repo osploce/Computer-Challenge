@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, Trophy, Zap } from "lucide-react";
 
@@ -9,29 +9,29 @@ interface CelebrationProps {
   onDone?: () => void;
 }
 
-export function Celebration({ show, message = "Bravo!", points = 10, onDone }: CelebrationProps) {
+export function Celebration({ show, message = "Točno!", points = 10, onDone }: CelebrationProps) {
   const [particles, setParticles] = useState<{ id: number; x: number; y: number; color: string; size: number }[]>([]);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
-    if (show) {
-      const colors = ["#00e5ff", "#ff1493", "#ffd700", "#7fff00", "#ff6600", "#bf5fff"];
-      const newParticles = Array.from({ length: 30 }, (_, i) => ({
+    if (!show) return;
+    const colors = ["#00e5ff", "#ff1493", "#ffd700", "#7fff00", "#ff6600", "#bf5fff"];
+    setParticles(
+      Array.from({ length: 20 }, (_, i) => ({
         id: i,
         x: Math.random() * 100,
         y: Math.random() * 100,
         color: colors[Math.floor(Math.random() * colors.length)],
-        size: Math.random() * 12 + 6,
-      }));
-      setParticles(newParticles);
-
-      const t = setTimeout(() => {
-        setParticles([]);
-        onDone?.();
-      }, 2000);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, [show, onDone]);
+        size: Math.random() * 10 + 5,
+      }))
+    );
+    const t = setTimeout(() => {
+      setParticles([]);
+      onDoneRef.current?.();
+    }, 900);
+    return () => clearTimeout(t);
+  }, [show]);
 
   return (
     <AnimatePresence>
@@ -46,14 +46,8 @@ export function Celebration({ show, message = "Bravo!", points = 10, onDone }: C
             <motion.div
               key={p.id}
               initial={{ x: "50vw", y: "50vh", opacity: 1, scale: 0 }}
-              animate={{
-                x: `${p.x}vw`,
-                y: `${p.y}vh`,
-                opacity: 0,
-                scale: 1,
-                rotate: Math.random() * 360,
-              }}
-              transition={{ duration: 1.5, ease: "easeOut" }}
+              animate={{ x: `${p.x}vw`, y: `${p.y}vh`, opacity: 0, scale: 1, rotate: Math.random() * 360 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
               className="absolute rounded-full"
               style={{ width: p.size, height: p.size, backgroundColor: p.color }}
             />
@@ -64,20 +58,17 @@ export function Celebration({ show, message = "Bravo!", points = 10, onDone }: C
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", bounce: 0.6 }}
-            className="flex flex-col items-center gap-2 bg-card/95 border-2 border-primary rounded-2xl px-10 py-8 shadow-2xl shadow-primary/30"
+            className="flex flex-col items-center gap-2 bg-card/95 border-2 border-primary rounded-2xl px-10 py-6 shadow-2xl shadow-primary/30"
           >
-            <motion.div
-              animate={{ rotate: [0, -15, 15, -10, 10, 0] }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <Star className="w-16 h-16 text-yellow-400 fill-yellow-400" />
+            <motion.div animate={{ rotate: [0, -15, 15, -10, 10, 0] }} transition={{ duration: 0.4, delay: 0.1 }}>
+              <Star className="w-14 h-14 text-yellow-400 fill-yellow-400" />
             </motion.div>
-            <p className="text-3xl font-display font-black text-white">{message}</p>
+            <p className="text-4xl font-display font-black text-white">{message}</p>
             {points > 0 && (
               <motion.div
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 }}
+                transition={{ delay: 0.2 }}
                 className="flex items-center gap-2 text-2xl font-black text-primary"
               >
                 <Zap className="w-6 h-6" />
@@ -92,13 +83,14 @@ export function Celebration({ show, message = "Bravo!", points = 10, onDone }: C
 }
 
 export function WrongAnimation({ show, onDone }: { show: boolean; onDone?: () => void }) {
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
   useEffect(() => {
-    if (show) {
-      const t = setTimeout(() => onDone?.(), 1200);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, [show, onDone]);
+    if (!show) return;
+    const t = setTimeout(() => onDoneRef.current?.(), 700);
+    return () => clearTimeout(t);
+  }, [show]);
 
   return (
     <AnimatePresence>
@@ -110,13 +102,13 @@ export function WrongAnimation({ show, onDone }: { show: boolean; onDone?: () =>
           className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none"
         >
           <motion.div
-            initial={{ scale: 0, x: 0 }}
-            animate={{ scale: 1, x: [0, -15, 15, -10, 10, 0] }}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1, x: [0, -12, 12, -8, 8, 0] }}
             exit={{ scale: 0 }}
             transition={{ type: "spring", bounce: 0.5 }}
-            className="bg-destructive/20 border-2 border-destructive rounded-2xl px-10 py-8 text-center"
+            className="bg-destructive/20 border-2 border-destructive rounded-2xl px-10 py-6 text-center"
           >
-            <p className="text-3xl font-display font-black text-destructive">Netocno!</p>
+            <p className="text-4xl font-display font-black text-destructive">Netočno!</p>
             <p className="text-xl font-bold text-destructive/80 mt-1">-5 bodova</p>
           </motion.div>
         </motion.div>
@@ -145,7 +137,7 @@ export function LevelCompleteOverlay({ show, score, onContinue }: { show: boolea
             <motion.div animate={{ rotate: [0, -10, 10, -5, 5, 0] }} transition={{ duration: 0.8, delay: 0.3 }}>
               <Trophy className="w-20 h-20 text-yellow-400 fill-yellow-400 mx-auto mb-4" />
             </motion.div>
-            <h2 className="text-3xl font-display font-black text-white mb-2">Razina Zavrsena!</h2>
+            <h2 className="text-3xl font-display font-black text-white mb-2">Razina završena!</h2>
             <p className="text-5xl font-black text-primary mb-6">{score > 0 ? "+" : ""}{score} bod.</p>
             <button
               onClick={onContinue}
