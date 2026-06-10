@@ -65,19 +65,19 @@ export const SORT_CATEGORIES = {
   ],
 };
 
-// Crossword: 5 non-conflicting IT words
-// 1. MIŠ  across row=2, col=0
-// 2. BAJT down   col=5, row=1
-// 3. RAM  across row=5, col=1
-// 4. CPU  down   col=3, row=2
-// 5. KLIK across row=6, col=0
+// Crossword with 4 proper chain intersections:
+// CPU  across row=4, col=2  C(4,2) P(4,3) U(4,4)
+// USB  down   col=4, row=4  U(4,4) S(5,4) B(6,4)  — intersects CPU at U(4,4)
+// DISK across row=5, col=2  D(5,2) I(5,3) S(5,4) K(5,5) — intersects USB at S(5,4)
+// KLIK down   col=5, row=5  K(5,5) L(6,5) I(7,5) K(8,5) — intersects DISK at K(5,5)
+// MIŠ  across row=7, col=4  M(7,4) I(7,5) Š(7,6) — intersects KLIK at I(7,5)
 export const CROSSWORD_DATA = {
   words: [
-    { word: "MIŠ",  clue: "Ulazni uređaj za pomicanje pokazivača (3)", row: 2, col: 0, direction: "across" as const },
-    { word: "BAJT", clue: "Osnovna jedinica digitalnih podataka (4)",   row: 1, col: 5, direction: "down"   as const },
-    { word: "RAM",  clue: "Radna memorija računala (3)",                row: 5, col: 1, direction: "across" as const },
-    { word: "CPU",  clue: "Procesor — mozak računala (3)",              row: 2, col: 3, direction: "down"   as const },
-    { word: "KLIK", clue: "Radnja pritiskom na tipku miša (4)",         row: 6, col: 0, direction: "across" as const },
+    { word: "CPU",  clue: "Procesor — mozak računala (1-vodoravno)",             row: 4, col: 2, direction: "across" as const, number: 1 },
+    { word: "USB",  clue: "Vrsta priključka za uređaje (2-okomito)",              row: 4, col: 4, direction: "down"   as const, number: 2 },
+    { word: "DISK", clue: "Uređaj za pohranu podataka (3-vodoravno)",             row: 5, col: 2, direction: "across" as const, number: 3 },
+    { word: "KLIK", clue: "Radnja pritiskom na tipku miša (4-okomito)",           row: 5, col: 5, direction: "down"   as const, number: 4 },
+    { word: "MIŠ",  clue: "Ulazni uređaj za pomicanje pokazivača (5-vodoravno)", row: 7, col: 4, direction: "across" as const, number: 5 },
   ],
 };
 
@@ -219,30 +219,44 @@ export const TYPING_WORDS = [
   "algoritam", "baza", "podatak", "sigurnost", "lozinka",
 ];
 
+// 4 options per question: correct + 3 wrong. correct index is always 0 (shuffled at runtime).
 export const PACMAN_QUESTIONS = [
   {
     question: "Što je miš?",
-    correctAnswer: "Ulazni uređaj",
-    wrongAnswer: "Izlazni uređaj",
+    options: ["Ulazni uređaj", "Izlazni uređaj", "Pohrana podataka", "Bežična mreža"],
+    correct: 0,
   },
   {
     question: "Što znači RAM?",
-    correctAnswer: "Radna memorija",
-    wrongAnswer: "Tvrdi disk",
+    options: ["Radna memorija", "Tvrdi disk", "Grafička kartica", "Procesor"],
+    correct: 0,
   },
   {
-    question: "Koji je mozak računala?",
-    correctAnswer: "CPU",
-    wrongAnswer: "USB",
+    question: "Koji je 'mozak' računala?",
+    options: ["CPU", "USB", "RAM", "WiFi"],
+    correct: 0,
   },
   {
     question: "Što je monitor?",
-    correctAnswer: "Izlazni uređaj",
-    wrongAnswer: "Ulazni uređaj",
+    options: ["Izlazni uređaj", "Ulazni uređaj", "Pohrana", "Procesor"],
+    correct: 0,
   },
   {
     question: "Što je WiFi?",
-    correctAnswer: "Bežična mreža",
-    wrongAnswer: "Vrsta virusa",
+    options: ["Bežična mreža", "Vrsta virusa", "Programski jezik", "Vrsta memorije"],
+    correct: 0,
   },
 ];
+
+// 4 dot positions per question (all on valid maze cells)
+// Maze valid cells (value=0): row1: 1-3,5-9 | row3: 1-9 | row5: 1-3,5,7-9 | row7: 1-9 | row9: 1-9
+export const PACMAN_DOT_POSITIONS: [number, number][][] = [
+  [[1, 1], [1, 9], [3, 1], [3, 9]],
+  [[1, 2], [1, 7], [7, 2], [7, 7]],
+  [[3, 3], [3, 7], [9, 3], [9, 7]],
+  [[5, 1], [5, 9], [7, 1], [7, 9]],
+  [[9, 1], [9, 4], [9, 6], [9, 9]],
+];
+
+// 4 distinct colors for the 4 option dots
+export const DOT_OPTION_COLORS = ["#00e5ff", "#ff4081", "#76ff03", "#ffea00"];

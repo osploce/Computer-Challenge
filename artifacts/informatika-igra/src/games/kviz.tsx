@@ -8,12 +8,15 @@ import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-s
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
+  paused?: boolean;
+  onPauseToggle?: () => void;
+  elapsed?: number;
 }
 
 const LABELS = ["A", "B", "C", "D"];
 const LEVEL = "kviz";
 
-export function KvizGame({ onScore }: Props) {
+export function KvizGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
   const [currentQ, setCurrentQ] = useState(() => loadGameState<{ currentQ: number }>(LEVEL)?.currentQ ?? 0);
   const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -64,7 +67,7 @@ export function KvizGame({ onScore }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      <GameHeader title="Kviz" score={score} onHint={handleHint} />
+      <GameHeader title="Kviz" score={score} onHint={handleHint} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
       <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => { setShowCelebration(false); handleNext(); }} />
       <WrongAnimation show={showWrong} onDone={() => { setShowWrong(false); handleNext(); }} />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />

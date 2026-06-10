@@ -8,11 +8,14 @@ import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-s
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
+  paused?: boolean;
+  onPauseToggle?: () => void;
+  elapsed?: number;
 }
 
 const LEVEL = "razvrstavanje";
 
-export function RazvrstavanjGame({ onScore }: Props) {
+export function RazvrstavanjGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
   const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
@@ -68,7 +71,7 @@ export function RazvrstavanjGame({ onScore }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      <GameHeader title="Razvrstavanje" score={score} onHint={handleHint} />
+      <GameHeader title="Razvrstavanje" score={score} onHint={handleHint} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
       <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => setShowCelebration(false)} />
       <WrongAnimation show={showWrong} onDone={() => setShowWrong(false)} />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />

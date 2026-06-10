@@ -8,12 +8,15 @@ import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-s
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
+  paused?: boolean;
+  onPauseToggle?: () => void;
+  elapsed?: number;
 }
 
 const LABELS = ["A", "B", "C", "D"];
 const LEVEL = "escape_room";
 
-export function EscapeRoomGame({ onScore }: Props) {
+export function EscapeRoomGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
   const saved = useMemo(() => loadGameState<{ currentPuzzle: number; solvedPuzzles: number[]; score: number }>(LEVEL), []);
 
   const [currentPuzzle, setCurrentPuzzle] = useState(saved?.currentPuzzle ?? 0);
@@ -66,7 +69,7 @@ export function EscapeRoomGame({ onScore }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      <GameHeader title="Escape Room" score={score} onHint={handleHint} />
+      <GameHeader title="Escape Room" score={score} onHint={handleHint} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
       <Celebration
         show={showCelebration}
         message="Točno!"

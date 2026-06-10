@@ -162,8 +162,8 @@ export default function Home() {
                 <Input
                   value={inputName}
                   onChange={(e) => setInputName(e.target.value)}
-                  placeholder="Haker123"
-                  className="text-2xl h-16 bg-background border-primary/50 focus-visible:ring-primary text-center font-black"
+                  placeholder="npr. Haker123"
+                  className="text-2xl h-16 bg-background border-primary/50 focus-visible:ring-primary text-center font-black placeholder:text-muted-foreground/50 placeholder:text-lg"
                   maxLength={15}
                   required
                 />
@@ -311,8 +311,8 @@ export default function Home() {
               <motion.div key="join" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-4 py-2">
                 <div className="space-y-2">
                   <label className="text-base font-bold text-muted-foreground uppercase tracking-wider">Kod sobe</label>
-                  <Input value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} placeholder="ABCDEF"
-                    className="h-14 text-center text-2xl font-black tracking-widest bg-background border-primary/40" maxLength={6} />
+                  <Input value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} placeholder="npr. ABCDEF"
+                    className="h-14 text-center text-2xl font-black tracking-widest bg-background border-primary/40 placeholder:text-muted-foreground/50 placeholder:tracking-normal placeholder:text-base" maxLength={6} />
                 </div>
                 <Button className="w-full h-14 text-xl font-black rounded-xl gap-2" onClick={handleJoinRoom}
                   disabled={joinSession.isPending || joinCode.length < 4}>

@@ -8,6 +8,9 @@ import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-s
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
+  paused?: boolean;
+  onPauseToggle?: () => void;
+  elapsed?: number;
 }
 
 const GRID_SIZE = 12;
@@ -63,7 +66,7 @@ function buildGrid(words: string[]) {
 
 const LEVEL = "osmosmjerka";
 
-export function OsmosmjerkaGame({ onScore }: Props) {
+export function OsmosmjerkaGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
   const words = WORD_SEARCH_WORDS.map((w) => w.word);
   const [{ grid, placed }] = useState(() => {
     const saved = loadGameState<{ grid: string[][]; placed: { word: string; cells: [number, number][] }[] }>(LEVEL);
@@ -143,7 +146,7 @@ export function OsmosmjerkaGame({ onScore }: Props) {
 
   return (
     <div className="flex flex-col h-full" onMouseUp={handleMouseUp} onTouchEnd={handleMouseUp}>
-      <GameHeader title="Osmosmjerka" score={score} onHint={handleHint} />
+      <GameHeader title="Osmosmjerka" score={score} onHint={handleHint} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
       <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => setShowCelebration(false)} />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />
 
@@ -166,7 +169,7 @@ export function OsmosmjerkaGame({ onScore }: Props) {
                     onMouseDown={() => handleCellDown(r, c)}
                     onMouseEnter={() => handleCellEnter(r, c)}
                     onTouchStart={() => handleCellDown(r, c)}
-                    className={`w-8 h-8 flex items-center justify-center text-sm font-black cursor-pointer rounded-md transition-colors ${
+                    className={`w-10 h-10 flex items-center justify-center text-base font-black cursor-pointer rounded-md transition-colors ${
                       isFnd ? "bg-green-500/35 text-green-300 border border-green-500/40" :
                       isSel ? "bg-primary/50 text-white border border-primary/60" :
                       isHint ? "bg-accent/30 text-accent border border-accent/40" :

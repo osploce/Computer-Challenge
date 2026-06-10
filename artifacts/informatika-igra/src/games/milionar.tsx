@@ -8,11 +8,14 @@ import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-s
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
+  paused?: boolean;
+  onPauseToggle?: () => void;
+  elapsed?: number;
 }
 
 const LEVEL = "milionar";
 
-export function MilionarGame({ onScore }: Props) {
+export function MilionarGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
   const [currentQ, setCurrentQ] = useState(() => loadGameState<{ currentQ: number }>(LEVEL)?.currentQ ?? 0);
   const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [eliminated, setEliminated] = useState<Set<number>>(new Set());
@@ -108,7 +111,7 @@ export function MilionarGame({ onScore }: Props) {
   if (gameOver) {
     return (
       <div className="flex flex-col h-full">
-        <GameHeader title="Milijunaš" score={score} />
+        <GameHeader title="Milijunaš" score={score} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
         <div className="flex-1 flex flex-col items-center justify-center gap-6 p-6 text-center">
           <Trophy className="w-20 h-20 text-yellow-400/30 mx-auto" />
           <h2 className="text-4xl font-display font-black text-white">Kraj igre!</h2>
@@ -124,7 +127,7 @@ export function MilionarGame({ onScore }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      <GameHeader title="Milijunaš" score={score} />
+      <GameHeader title="Milijunaš" score={score} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
       <Celebration
         show={showCelebration}
         message="Točno!"

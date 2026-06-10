@@ -7,31 +7,49 @@ import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-s
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
+  paused?: boolean;
+  onPauseToggle?: () => void;
+  elapsed?: number;
 }
 
 const ALPHABET = "ABCČĆDĐEFGHIJKLMNOPQRSŠTUVWXYZŽ".split("");
 const LEVEL = "vjesala";
+const MAX_WRONG = 10;
 
 function HangmanDrawing({ wrongs }: { wrongs: number }) {
   return (
-    <svg viewBox="0 0 120 140" className="w-36 h-40 mx-auto">
-      <line x1="10" y1="130" x2="110" y2="130" stroke="hsl(var(--muted-foreground))" strokeWidth="4" strokeLinecap="round" />
-      <line x1="30" y1="130" x2="30" y2="10" stroke="hsl(var(--muted-foreground))" strokeWidth="4" strokeLinecap="round" />
+    <svg viewBox="0 0 120 160" className="w-36 h-44 mx-auto">
+      <line x1="10" y1="150" x2="110" y2="150" stroke="hsl(var(--muted-foreground))" strokeWidth="4" strokeLinecap="round" />
+      <line x1="30" y1="150" x2="30" y2="10" stroke="hsl(var(--muted-foreground))" strokeWidth="4" strokeLinecap="round" />
       <line x1="30" y1="10" x2="80" y2="10" stroke="hsl(var(--muted-foreground))" strokeWidth="4" strokeLinecap="round" />
       <line x1="80" y1="10" x2="80" y2="25" stroke="hsl(var(--muted-foreground))" strokeWidth="4" strokeLinecap="round" />
+      {/* Head */}
       {wrongs >= 1 && <circle cx="80" cy="36" r="11" stroke="hsl(var(--destructive))" strokeWidth="3" fill="hsl(var(--card))" />}
       {wrongs >= 1 && <circle cx="76" cy="34" r="2" fill="hsl(var(--destructive))" />}
       {wrongs >= 1 && <circle cx="84" cy="34" r="2" fill="hsl(var(--destructive))" />}
-      {wrongs >= 2 && <line x1="80" y1="47" x2="80" y2="87" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
-      {wrongs >= 3 && <line x1="80" y1="57" x2="60" y2="72" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
-      {wrongs >= 4 && <line x1="80" y1="57" x2="100" y2="72" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
-      {wrongs >= 5 && <line x1="80" y1="87" x2="60" y2="112" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
-      {wrongs >= 6 && <line x1="80" y1="87" x2="100" y2="112" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Body */}
+      {wrongs >= 2 && <line x1="80" y1="47" x2="80" y2="90" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Left arm */}
+      {wrongs >= 3 && <line x1="80" y1="58" x2="60" y2="74" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Right arm */}
+      {wrongs >= 4 && <line x1="80" y1="58" x2="100" y2="74" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Left leg */}
+      {wrongs >= 5 && <line x1="80" y1="90" x2="60" y2="115" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Right leg */}
+      {wrongs >= 6 && <line x1="80" y1="90" x2="100" y2="115" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Left foot */}
+      {wrongs >= 7 && <line x1="60" y1="115" x2="50" y2="120" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Right foot */}
+      {wrongs >= 8 && <line x1="100" y1="115" x2="110" y2="120" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Left hand */}
+      {wrongs >= 9 && <line x1="60" y1="74" x2="52" y2="68" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
+      {/* Right hand */}
+      {wrongs >= 10 && <line x1="100" y1="74" x2="108" y2="68" stroke="hsl(var(--destructive))" strokeWidth="3" strokeLinecap="round" />}
     </svg>
   );
 }
 
-export function VjesalaGame({ onScore }: Props) {
+export function VjesalaGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
   const saved = useMemo(() => loadGameState<{
     wordIdx: number; guessed: string[]; score: number; revealedLetters: string[];
   }>(LEVEL), []);
@@ -42,31 +60,26 @@ export function VjesalaGame({ onScore }: Props) {
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
-  // Letters revealed by hints for current word (different from guessed = player typed)
   const [revealedLetters, setRevealedLetters] = useState<string[]>(saved?.revealedLetters ?? []);
 
   useEffect(() => {
     saveGameState(LEVEL, { wordIdx, guessed: [...guessed], score, revealedLetters });
   }, [wordIdx, guessed, score, revealedLetters]);
 
-  const { word } = HANGMAN_WORDS[wordIdx];
+  const { word, hint } = HANGMAN_WORDS[wordIdx];
   const wordUpper = word.toUpperCase();
   const uniqueLetters = Array.from(new Set(wordUpper.split("")));
   const wrongGuesses = [...guessed].filter((l) => !wordUpper.includes(l));
   const isWon = uniqueLetters.every((l) => guessed.has(l));
-  const isLost = wrongGuesses.length >= 6;
+  const isLost = wrongGuesses.length >= MAX_WRONG;
 
   const handleGuess = (letter: string) => {
-    if (guessed.has(letter) || isWon || isLost) return;
+    if (guessed.has(letter) || isWon || isLost || paused) return;
     const newGuessed = new Set([...guessed, letter]);
     setGuessed(newGuessed);
-
     if (wordUpper.includes(letter)) {
       const won = uniqueLetters.every((l) => newGuessed.has(l));
-      if (won) {
-        setScore((s) => s + 10);
-        setShowCelebration(true);
-      }
+      if (won) { setScore((s) => s + 10); setShowCelebration(true); }
     } else {
       setScore((s) => Math.max(0, s - 5));
       setShowWrong(true);
@@ -74,15 +87,16 @@ export function VjesalaGame({ onScore }: Props) {
   };
 
   const handleHint = () => {
+    const notYetRevealed = uniqueLetters.filter((l) => !guessed.has(l));
+    if (notYetRevealed.length === 0) { nextWord(); return; }
+    const pick = notYetRevealed[Math.floor(Math.random() * notYetRevealed.length)];
+    const newRevealedLetters = [...revealedLetters, pick];
+    setRevealedLetters(newRevealedLetters);
+    const newGuessed = new Set([...guessed, pick]);
+    setGuessed(newGuessed);
     setScore((s) => Math.max(0, s - 5));
-    // Find a letter from the word that hasn't been guessed and hasn't been revealed yet
-    const notYetRevealed = uniqueLetters.filter((l) => !guessed.has(l) && !revealedLetters.includes(l));
-    if (notYetRevealed.length > 0) {
-      const pick = notYetRevealed[Math.floor(Math.random() * notYetRevealed.length)];
-      setRevealedLetters((prev) => [...prev, pick]);
-      // Auto-add to guessed so it shows in the word
-      setGuessed((prev) => new Set([...prev, pick]));
-    }
+    const allDone = uniqueLetters.every((l) => newGuessed.has(l));
+    if (allDone) { setScore((s) => s + 10); setShowCelebration(true); }
   };
 
   const nextWord = () => {
@@ -100,35 +114,57 @@ export function VjesalaGame({ onScore }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      <GameHeader title="Vješala" score={score} onHint={handleHint} />
+      <GameHeader title="Vješala" score={score} onHint={handleHint} paused={paused} onPauseToggle={onPauseToggle} elapsed={elapsed} />
       <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => { setShowCelebration(false); nextWord(); }} />
       <WrongAnimation show={showWrong} onDone={() => setShowWrong(false)} />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />
 
-      <div className="flex-1 flex flex-col items-center gap-4 p-4 max-w-lg mx-auto w-full">
+      <div className="flex-1 flex flex-col items-center gap-3 p-4 max-w-lg mx-auto w-full">
+        {/* Word list - single horizontal row */}
+        <div className="w-full flex flex-row flex-wrap gap-2 justify-center">
+          {HANGMAN_WORDS.map(({ word: w }, i) => (
+            <span key={w} className={`text-sm font-black px-2 py-0.5 rounded-lg border ${
+              i < wordIdx ? "border-green-500/40 text-green-400 line-through bg-green-500/10"
+              : i === wordIdx ? "border-primary text-primary bg-primary/20"
+              : "border-muted/40 text-muted-foreground"
+            }`}>{w}</span>
+          ))}
+        </div>
+
         <div className="text-base text-muted-foreground font-bold">
-          Riječ {wordIdx + 1}/{HANGMAN_WORDS.length}
+          Pojam {wordIdx + 1}/{HANGMAN_WORDS.length} · Naputak: <span className="text-accent">{hint}</span>
         </div>
 
         <HangmanDrawing wrongs={wrongGuesses.length} />
 
+        <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
+          <span className={wrongGuesses.length >= MAX_WRONG - 2 ? "text-destructive" : ""}>
+            {wrongGuesses.length}/{MAX_WRONG} pogrešaka
+          </span>
+          <div className="flex gap-0.5">
+            {Array.from({ length: MAX_WRONG }, (_, i) => (
+              <div key={i} className={`w-2 h-2 rounded-full ${i < wrongGuesses.length ? "bg-destructive" : "bg-muted/40"}`} />
+            ))}
+          </div>
+        </div>
+
         {revealedLetters.length > 0 && (
-          <div className="bg-accent/10 border border-accent/30 rounded-xl px-4 py-2 text-sm text-accent font-bold text-center w-full">
-            💡 Otvorena slova: {revealedLetters.map((l, i) => (
-              <span key={i} className="inline-block mx-1 font-black text-base border border-accent/50 rounded-lg px-2 py-0.5">{l}</span>
+          <div className="bg-accent/10 border border-accent/30 rounded-xl px-3 py-2 text-sm text-accent font-bold text-center w-full">
+            💡 Otvorena: {revealedLetters.map((l, i) => (
+              <span key={i} className="inline-block mx-1 font-black border border-accent/50 rounded-lg px-1.5">{l}</span>
             ))}
           </div>
         )}
 
         {/* Word display */}
-        <div className="flex gap-2 flex-wrap justify-center mt-2">
+        <div className="flex gap-2 flex-wrap justify-center">
           {Array.from(wordUpper).map((letter, i) => (
             <div key={i} className="flex flex-col items-center gap-1">
-              <div className="w-11 h-14 border-b-[3px] border-primary flex items-end justify-center pb-1">
+              <div className="w-10 h-12 border-b-[3px] border-primary flex items-end justify-center pb-1">
                 <AnimatePresence>
                   {guessed.has(letter) && (
                     <motion.span
-                      initial={{ scale: 0, y: -10 }}
+                      initial={{ scale: 0, y: -8 }}
                       animate={{ scale: 1, y: 0 }}
                       className={`text-2xl font-black ${revealedLetters.includes(letter) ? "text-accent" : "text-white"}`}
                     >
@@ -140,6 +176,18 @@ export function VjesalaGame({ onScore }: Props) {
             </div>
           ))}
         </div>
+
+        {/* Stuck safety: word won but celebration didn't fire */}
+        {isWon && !showCelebration && (
+          <motion.button
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            onClick={nextWord}
+            className="bg-green-500 text-white font-black text-lg px-8 py-3 rounded-xl hover:opacity-90"
+          >
+            Nastavi →
+          </motion.button>
+        )}
 
         {isLost && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center bg-destructive/10 border border-destructive/30 rounded-2xl p-4 w-full">
@@ -162,7 +210,7 @@ export function VjesalaGame({ onScore }: Props) {
         )}
 
         {/* Keyboard */}
-        <div className="grid grid-cols-9 gap-1.5 w-full mt-auto">
+        <div className="grid grid-cols-9 gap-1 w-full mt-auto">
           {ALPHABET.map((letter) => {
             const isGuessedLetter = guessed.has(letter);
             const isWrong = wrongGuesses.includes(letter);
@@ -171,9 +219,9 @@ export function VjesalaGame({ onScore }: Props) {
               <motion.button
                 key={letter}
                 whileTap={{ scale: 0.82 }}
-                disabled={isGuessedLetter || isWon || isLost}
+                disabled={isGuessedLetter || isWon || isLost || !!paused}
                 onClick={() => handleGuess(letter)}
-                className={`h-10 rounded-lg font-black text-sm transition-all ${
+                className={`h-9 rounded-lg font-black text-sm transition-all ${
                   isWrong
                     ? "bg-destructive/20 text-destructive border-2 border-destructive/40"
                     : isRevealed
