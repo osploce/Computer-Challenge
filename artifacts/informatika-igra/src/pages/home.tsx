@@ -21,7 +21,7 @@ function loadSavedSession() {
 export default function Home() {
   const [, setLocation] = useLocation();
   const { playerId, nickname, setPlayerId, setPlayerNickname } = usePlayerStore();
-  const [inputName, setInputName] = useState(nickname || "");
+  const [inputName, setInputName] = useState("");
 
   const savedSession = useMemo(loadSavedSession, []);
   const [multiMode, setMultiMode] = useState<MultiMode>(savedSession?.code ? "waiting" : "menu");
@@ -294,8 +294,8 @@ export default function Home() {
               <motion.div key="create" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-4 py-2">
                 <div className="space-y-2">
                   <label className="text-base font-bold text-muted-foreground uppercase tracking-wider">Naziv sobe</label>
-                  <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="Moja soba"
-                    className="h-14 text-xl font-bold bg-background border-primary/40 text-center" maxLength={20} />
+                  <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="npr. Moja soba"
+                    className="h-14 text-xl font-bold bg-background border-primary/40 text-center placeholder:text-muted-foreground/50 placeholder:text-base" maxLength={20} />
                 </div>
                 <p className="text-sm text-muted-foreground text-center">Kod sobe bit će automatski generiran.</p>
                 <Button className="w-full h-14 text-xl font-black rounded-xl gap-2" onClick={handleCreateRoom}

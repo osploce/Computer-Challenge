@@ -169,7 +169,7 @@ export function OsmosmjerkaGame({ onScore, paused, onPauseToggle, elapsed }: Pro
                     onMouseDown={() => handleCellDown(r, c)}
                     onMouseEnter={() => handleCellEnter(r, c)}
                     onTouchStart={() => handleCellDown(r, c)}
-                    className={`w-10 h-10 flex items-center justify-center text-base font-black cursor-pointer rounded-md transition-colors ${
+                    className={`w-12 h-12 flex items-center justify-center text-lg font-black cursor-pointer rounded-md transition-colors ${
                       isFnd ? "bg-green-500/35 text-green-300 border border-green-500/40" :
                       isSel ? "bg-primary/50 text-white border border-primary/60" :
                       isHint ? "bg-accent/30 text-accent border border-accent/40" :

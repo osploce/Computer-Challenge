@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, playersTable } from "@workspace/db";
-import { desc } from "drizzle-orm";
+import { desc, gt } from "drizzle-orm";
 
 const router = Router();
 
@@ -8,6 +8,7 @@ router.get("/leaderboard", async (req, res) => {
   const players = await db
     .select()
     .from(playersTable)
+    .where(gt(playersTable.totalScore, 0))
     .orderBy(desc(playersTable.totalScore))
     .limit(50);
 
