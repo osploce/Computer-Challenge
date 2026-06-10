@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Informatika - Edukativne Igre"
+version = "1.0.0"
+id = "artifacts/informatika-igra"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22066
+
+[services.development]
+run = "pnpm --filter @workspace/informatika-igra run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/informatika-igra", "run", "build" ]
+publicDir = "artifacts/informatika-igra/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22066"
+BASE_PATH = "/"

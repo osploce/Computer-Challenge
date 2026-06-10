@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Informatika Edukativne Igre API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: players
+    description: Player management
+  - name: sessions
+    description: Game session management
+  - name: leaderboard
+    description: Leaderboard operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +28,196 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /players:
+    post:
+      operationId: createPlayer
+      tags: [players]
+      summary: Create a player with a nickname
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players/{playerId}:
+    get:
+      operationId: getPlayer
+      tags: [players]
+      summary: Get player info and scores
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Player found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+        "404":
+          description: Not found
+
+  /players/{playerId}/scores:
+    post:
+      operationId: submitScore
+      tags: [players]
+      summary: Submit score update for a game level
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreInput"
+      responses:
+        "200":
+          description: Score updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players/{playerId}/progress:
+    get:
+      operationId: getPlayerProgress
+      tags: [players]
+      summary: Get player level completion progress
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerProgress"
+
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Get top players globally
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /sessions:
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a multiplayer game session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
+  /sessions/{sessionCode}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session state by code
+      parameters:
+        - name: sessionCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+        "404":
+          description: Not found
+
+  /sessions/{sessionCode}/join:
+    post:
+      operationId: joinSession
+      tags: [sessions]
+      summary: Join an existing multiplayer session
+      parameters:
+        - name: sessionCode
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinInput"
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
+  /sessions/{sessionCode}/score:
+    post:
+      operationId: submitSessionScore
+      tags: [sessions]
+      summary: Submit score for a player in a multiplayer session
+      parameters:
+        - name: sessionCode
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionScoreInput"
+      responses:
+        "200":
+          description: Score updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +228,147 @@ components:
       required:
         - status
 
+    PlayerInput:
+      type: object
+      required: [nickname]
+      properties:
+        nickname:
+          type: string
+          minLength: 1
+          maxLength: 30
+
+    Player:
+      type: object
+      required: [id, nickname, totalScore, levelScores, completedLevels, createdAt]
+      properties:
+        id:
+          type: string
+        nickname:
+          type: string
+        totalScore:
+          type: integer
+        levelScores:
+          type: object
+          additionalProperties:
+            type: integer
+        completedLevels:
+          type: array
+          items:
+            type: string
+        earnedDiploma:
+          type: boolean
+        createdAt:
+          type: string
+
+    ScoreInput:
+      type: object
+      required: [level, points, completed]
+      properties:
+        level:
+          type: string
+        points:
+          type: integer
+        completed:
+          type: boolean
+
+    PlayerProgress:
+      type: object
+      required: [playerId, levels, totalScore, allCompleted]
+      properties:
+        playerId:
+          type: string
+        levels:
+          type: array
+          items:
+            $ref: "#/components/schemas/LevelProgress"
+        totalScore:
+          type: integer
+        allCompleted:
+          type: boolean
+
+    LevelProgress:
+      type: object
+      required: [level, bestScore, completed, attempts]
+      properties:
+        level:
+          type: string
+        bestScore:
+          type: integer
+        completed:
+          type: boolean
+        attempts:
+          type: integer
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, playerId, nickname, totalScore, completedLevels]
+      properties:
+        rank:
+          type: integer
+        playerId:
+          type: string
+        nickname:
+          type: string
+        totalScore:
+          type: integer
+        completedLevels:
+          type: integer
+
+    SessionInput:
+      type: object
+      required: [hostPlayerId, hostNickname, level]
+      properties:
+        hostPlayerId:
+          type: string
+        hostNickname:
+          type: string
+        level:
+          type: string
+
+    JoinInput:
+      type: object
+      required: [playerId, nickname]
+      properties:
+        playerId:
+          type: string
+        nickname:
+          type: string
+
+    SessionScoreInput:
+      type: object
+      required: [playerId, points]
+      properties:
+        playerId:
+          type: string
+        points:
+          type: integer
+
+    GameSession:
+      type: object
+      required: [id, code, level, status, participants, createdAt]
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        level:
+          type: string
+        status:
+          type: string
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionParticipant"
+        createdAt:
+          type: string
+
+    SessionParticipant:
+      type: object
+      required: [playerId, nickname, score]
+      properties:
+        playerId:
+          type: string
+        nickname:
+          type: string
+        score:
+          type: integer
