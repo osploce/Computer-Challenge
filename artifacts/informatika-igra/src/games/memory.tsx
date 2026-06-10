@@ -1,8 +1,9 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MEMORY_PAIRS } from "@/data/game-content";
 import { Celebration, WrongAnimation, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
+import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-state";
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
@@ -17,8 +18,10 @@ interface Card {
   matched: boolean;
 }
 
+const LEVEL = "memory";
+
 export function MemoryGame({ onScore }: Props) {
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
@@ -26,6 +29,8 @@ export function MemoryGame({ onScore }: Props) {
   const [locked, setLocked] = useState(false);
 
   const buildCards = useCallback((): Card[] => {
+    const saved = loadGameState<{ cards: Card[] }>(LEVEL);
+    if (saved?.cards) return saved.cards.map((c) => ({ ...c, flipped: c.matched }));
     const all: Card[] = [];
     MEMORY_PAIRS.forEach((p) => {
       all.push({ id: `${p.id}-term`, pairId: p.id, text: p.term, type: "term", flipped: false, matched: false });
@@ -35,6 +40,10 @@ export function MemoryGame({ onScore }: Props) {
   }, []);
 
   const [cards, setCards] = useState<Card[]>(buildCards);
+
+  useEffect(() => {
+    saveGameState(LEVEL, { cards, score });
+  }, [cards, score]);
 
   const handleFlip = (id: string) => {
     if (locked) return;
@@ -58,6 +67,7 @@ export function MemoryGame({ onScore }: Props) {
           const allMatched = updatedCards.every((c) => c.matched);
           if (allMatched) {
             setTimeout(() => {
+              clearGameState(LEVEL);
               setShowComplete(true);
               onScore(score + 10, true);
             }, 1500);

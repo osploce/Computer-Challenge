@@ -1,22 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SORT_CATEGORIES } from "@/data/game-content";
 import { Celebration, WrongAnimation, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
 import { CheckCircle, XCircle } from "lucide-react";
+import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-state";
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
 }
 
+const LEVEL = "razvrstavanje";
+
 export function RazvrstavanjGame({ onScore }: Props) {
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
-  const [placed, setPlaced] = useState<Record<string, { category: string; correct: boolean }>>({});
+  const [placed, setPlaced] = useState<Record<string, { category: string; correct: boolean }>>(() => {
+    return loadGameState<{ placed: Record<string, { category: string; correct: boolean }> }>(LEVEL)?.placed ?? {};
+  });
   const [dragItem, setDragItem] = useState<string | null>(null);
   const [hints, setHints] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    saveGameState(LEVEL, { placed, score });
+  }, [placed, score]);
 
   const items = SORT_CATEGORIES.items;
   const categories = SORT_CATEGORIES.categories;
@@ -44,6 +53,7 @@ export function RazvrstavanjGame({ onScore }: Props) {
     const allDone = items.every((i) => newPlaced[i.id]);
     if (allDone) {
       setTimeout(() => {
+        clearGameState(LEVEL);
         setShowComplete(true);
         onScore(newScore, true);
       }, 1500);

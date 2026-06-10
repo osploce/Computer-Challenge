@@ -24,17 +24,24 @@ export function UtrkaGame({ onScore }: Props) {
   const [wrongCount, setWrongCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const onScoreRef = useRef(onScore);
+  useEffect(() => { onScoreRef.current = onScore; }, [onScore]);
+  const completedRef = useRef(false);
+
   useEffect(() => {
     if (!started) return;
     if (timeLeft <= 0) {
-      const finalScore = correctCount * 10 - wrongCount * 5;
-      onScore(Math.max(0, finalScore), true);
-      setShowComplete(true);
+      if (!completedRef.current) {
+        completedRef.current = true;
+        const finalScore = correctCount * 10 - wrongCount * 5;
+        onScoreRef.current(Math.max(0, finalScore), true);
+        setShowComplete(true);
+      }
       return;
     }
     const t = setInterval(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearInterval(t);
-  }, [started, timeLeft, correctCount, wrongCount, onScore]);
+  }, [started, timeLeft, correctCount, wrongCount]);
 
   const handleInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (!started) setStarted(true);

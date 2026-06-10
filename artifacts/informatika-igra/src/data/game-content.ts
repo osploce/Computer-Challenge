@@ -65,12 +65,19 @@ export const SORT_CATEGORIES = {
   ],
 };
 
+// Crossword: 5 non-conflicting IT words
+// 1. MIŠ  across row=2, col=0
+// 2. BAJT down   col=5, row=1
+// 3. RAM  across row=5, col=1
+// 4. CPU  down   col=3, row=2
+// 5. KLIK across row=6, col=0
 export const CROSSWORD_DATA = {
   words: [
-    { word: "MIŠ", clue: "Pokazivački uređaj (3)", row: 2, col: 0, direction: "across" as const },
-    { word: "MONITOR", clue: "Zaslon računala (7)", row: 0, col: 2, direction: "down" as const },
-    { word: "RAM", clue: "Radna memorija (3)", row: 4, col: 2, direction: "across" as const },
-    { word: "CPU", clue: "Procesor (3)", row: 1, col: 5, direction: "down" as const },
+    { word: "MIŠ",  clue: "Ulazni uređaj za pomicanje pokazivača (3)", row: 2, col: 0, direction: "across" as const },
+    { word: "BAJT", clue: "Osnovna jedinica digitalnih podataka (4)",   row: 1, col: 5, direction: "down"   as const },
+    { word: "RAM",  clue: "Radna memorija računala (3)",                row: 5, col: 1, direction: "across" as const },
+    { word: "CPU",  clue: "Procesor — mozak računala (3)",              row: 2, col: 3, direction: "down"   as const },
+    { word: "KLIK", clue: "Radnja pritiskom na tipku miša (4)",         row: 6, col: 0, direction: "across" as const },
   ],
 };
 
@@ -121,7 +128,7 @@ export const QUIZ_QUESTIONS = [
     question: "Što je URL?",
     options: ["Vrsta virusa", "Adresa web stranice", "Programski jezik", "Vrsta memorije"],
     correct: 1,
-    hint: "Uniform Resource Locator - adresa na internetu.",
+    hint: "Uniform Resource Locator — adresa na internetu.",
   },
   {
     question: "Što je phishing?",
@@ -158,7 +165,7 @@ export const ESCAPE_PUZZLES = [
     title: "Binarni broj",
     description: "Dekodiraj ovaj binarni broj:",
     content: "1010",
-    question: "Koji decimalni broj to predstavlja?",
+    question: "Koji decimalni broj prikazuje?",
     options: ["8", "9", "10", "12"],
     correct: 2,
     hint: "1×8 + 0×4 + 1×2 + 0×1 = ?",
@@ -168,7 +175,7 @@ export const ESCAPE_PUZZLES = [
     title: "Tipkovnički prečaci",
     description: "Koji prečac koristimo za KOPIRANJE?",
     content: "CTRL + ?",
-    question: "Koji gumb ide na mjesto '?'?",
+    question: "Koju tipku koristimo uz CTRL?",
     options: ["X", "C", "V", "Z"],
     correct: 1,
     hint: "C kao 'Copy' (kopiranje na engleskom).",

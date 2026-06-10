@@ -1,25 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { QUIZ_QUESTIONS } from "@/data/game-content";
 import { Celebration, WrongAnimation, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
 import { CheckCircle, XCircle } from "lucide-react";
+import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-state";
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
 }
 
 const LABELS = ["A", "B", "C", "D"];
+const LEVEL = "kviz";
 
 export function KvizGame({ onScore }: Props) {
-  const [currentQ, setCurrentQ] = useState(0);
-  const [score, setScore] = useState(0);
+  const [currentQ, setCurrentQ] = useState(() => loadGameState<{ currentQ: number }>(LEVEL)?.currentQ ?? 0);
+  const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [selected, setSelected] = useState<number | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [hints, setHints] = useState<string[]>([]);
   const [showComplete, setShowComplete] = useState(false);
   const [answered, setAnswered] = useState(false);
+
+  useEffect(() => {
+    saveGameState(LEVEL, { currentQ, score });
+  }, [currentQ, score]);
 
   const question = QUIZ_QUESTIONS[currentQ];
   const progress = ((currentQ) / QUIZ_QUESTIONS.length) * 100;
@@ -40,6 +46,7 @@ export function KvizGame({ onScore }: Props) {
 
   const handleNext = () => {
     if (currentQ + 1 >= QUIZ_QUESTIONS.length) {
+      clearGameState(LEVEL);
       setShowComplete(true);
       onScore(score, true);
     } else {

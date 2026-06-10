@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCreatePlayer, useGetLeaderboard, useCreateSession, useJoinSession, useGetSession } from "@workspace/api-client-react";
@@ -11,15 +11,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 
 type MultiMode = "menu" | "create" | "join" | "waiting";
 
+function loadSavedSession() {
+  try {
+    const s = localStorage.getItem("multi_session");
+    return s ? (JSON.parse(s) as { code: string; roomName: string }) : null;
+  } catch { return null; }
+}
+
 export default function Home() {
   const [, setLocation] = useLocation();
   const { playerId, nickname, setPlayerId, setPlayerNickname } = usePlayerStore();
   const [inputName, setInputName] = useState(nickname || "");
-  const [multiMode, setMultiMode] = useState<MultiMode>("menu");
+
+  const savedSession = useMemo(loadSavedSession, []);
+  const [multiMode, setMultiMode] = useState<MultiMode>(savedSession?.code ? "waiting" : "menu");
   const [multiOpen, setMultiOpen] = useState(false);
-  const [roomName, setRoomName] = useState("");
+  const [roomName, setRoomName] = useState(savedSession?.roomName ?? "");
   const [joinCode, setJoinCode] = useState("");
-  const [sessionCode, setSessionCode] = useState("");
+  const [sessionCode, setSessionCode] = useState(savedSession?.code ?? "");
   const [copied, setCopied] = useState(false);
 
   const createPlayer = useCreatePlayer();
@@ -33,6 +42,11 @@ export default function Home() {
       queryKey: [`/api/sessions/${sessionCode}`],
     },
   });
+
+  const persistSession = (code: string, name: string) => {
+    localStorage.setItem("multi_session", JSON.stringify({ code, roomName: name }));
+  };
+  const clearSession = () => localStorage.removeItem("multi_session");
 
   const ensurePlayer = (cb: (id: string, nick: string) => void) => {
     const name = inputName.trim();
@@ -53,7 +67,7 @@ export default function Home() {
   };
 
   const handleOpenMulti = () => {
-    setMultiMode("menu");
+    setMultiMode(savedSession?.code ? "waiting" : "menu");
     setMultiOpen(true);
   };
 
@@ -66,6 +80,7 @@ export default function Home() {
           onSuccess: (s) => {
             setSessionCode(s.code);
             setMultiMode("waiting");
+            persistSession(s.code, roomName);
           },
         }
       );
@@ -82,6 +97,7 @@ export default function Home() {
         {
           onSuccess: () => {
             setMultiMode("waiting");
+            persistSession(code, "");
             refetch();
           },
         }
@@ -97,15 +113,20 @@ export default function Home() {
   };
 
   const handleStartGame = () => {
+    clearSession();
     setMultiOpen(false);
     setLocation(`/game/${session?.level ?? "osmosmjerka"}?session=${sessionCode}`);
+  };
+
+  const handleCloseMulti = (open: boolean) => {
+    setMultiOpen(open);
+    if (!open && !savedSession?.code) setMultiMode("menu");
   };
 
   const isNameReady = inputName.trim().length > 0;
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Background decoration */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 opacity-20">
         <div className="absolute top-[10%] left-[10%] w-72 h-72 rounded-full bg-primary blur-[120px]" />
         <div className="absolute bottom-[20%] right-[10%] w-80 h-80 rounded-full bg-secondary blur-[120px]" />
@@ -119,7 +140,7 @@ export default function Home() {
         className="text-center mb-8"
       >
         <h1 className="text-5xl md:text-7xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-secondary mb-3 drop-shadow-sm">
-          INFORMATIKA IGRA
+          INFORMATIČKA IGRA
         </h1>
         <p className="text-2xl md:text-3xl text-muted-foreground font-bold">
           Najbolja avantura u svijetu računala!
@@ -127,7 +148,6 @@ export default function Home() {
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl z-10">
-        {/* Play card */}
         <Card className="bg-card/80 backdrop-blur border-primary/20 shadow-xl shadow-primary/10">
           <CardHeader>
             <CardTitle className="text-2xl flex items-center gap-2 justify-center text-primary">
@@ -138,7 +158,7 @@ export default function Home() {
           <CardContent>
             <form onSubmit={handleSolo} className="flex flex-col gap-4">
               <div className="space-y-2">
-                <label className="text-base font-bold text-muted-foreground uppercase tracking-wider">Tvoj nadimak</label>
+                <label className="text-base font-bold text-muted-foreground uppercase tracking-wider">Nadimak</label>
                 <Input
                   value={inputName}
                   onChange={(e) => setInputName(e.target.value)}
@@ -168,12 +188,15 @@ export default function Home() {
                 type="button"
                 variant="secondary"
                 size="lg"
-                className="w-full h-14 text-xl font-black rounded-xl"
+                className="w-full h-14 text-xl font-black rounded-xl relative"
                 onClick={handleOpenMulti}
                 disabled={!isNameReady}
               >
                 <Users className="w-6 h-6 mr-2" />
                 Multiplayer
+                {savedSession?.code && (
+                  <span className="absolute top-1.5 right-2 text-xs bg-green-500 text-white rounded-full px-2 py-0.5 font-bold">Aktivan</span>
+                )}
               </Button>
 
               <Dialog>
@@ -189,9 +212,9 @@ export default function Home() {
                   </DialogHeader>
                   <div className="space-y-4 py-4 text-foreground/80 text-base">
                     <p className="font-bold text-lg text-white">Dobrodošli u Informatičku igru!</p>
-                    <p>Tvoj zadatak je proći kroz 10 različitih razina, od kojih je svaka teža od prethodne.</p>
+                    <p>Zadatak je proći kroz 10 različitih razina, od kojih je svaka teža od prethodne.</p>
                     <ul className="list-disc pl-5 space-y-2 font-medium">
-                      <li>Igre testiraju tvoje znanje informatike.</li>
+                      <li>Igre provjeravaju znanje informatike.</li>
                       <li>Točan odgovor donosi <strong className="text-primary">+10 bodova</strong>.</li>
                       <li>Netočan odgovor oduzima <strong className="text-destructive">-5 bodova</strong>.</li>
                       <li>Svako korištenje pomoći oduzima <strong className="text-accent">-5 bodova</strong>.</li>
@@ -204,7 +227,6 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        {/* Leaderboard card */}
         <Card className="bg-card/80 backdrop-blur border-secondary/20 shadow-xl shadow-secondary/10 flex flex-col">
           <CardHeader>
             <CardTitle className="text-2xl flex items-center gap-2 justify-center text-secondary">
@@ -228,20 +250,13 @@ export default function Home() {
                       </span>
                       <span className="font-black text-lg text-white">{entry.nickname}</span>
                     </div>
-                    <div className="text-right">
-                      <div className="font-black text-xl text-secondary flex items-center gap-1">
-                        <Star className="w-4 h-4 fill-secondary" />
-                        {entry.totalScore}
-                      </div>
+                    <div className="font-black text-xl text-secondary flex items-center gap-1">
+                      <Star className="w-4 h-4 fill-secondary" />
+                      {entry.totalScore}
                     </div>
                   </div>
                 ))}
-
-                <Button
-                  variant="ghost"
-                  className="w-full mt-2 text-muted-foreground hover:text-foreground text-base font-bold"
-                  onClick={() => setLocation("/leaderboard")}
-                >
+                <Button variant="ghost" className="w-full mt-2 text-muted-foreground hover:text-foreground text-base font-bold" onClick={() => setLocation("/leaderboard")}>
                   Vidi cijelu ljestvicu
                 </Button>
               </div>
@@ -255,8 +270,7 @@ export default function Home() {
         </Card>
       </div>
 
-      {/* Multiplayer Dialog */}
-      <Dialog open={multiOpen} onOpenChange={(open) => { setMultiOpen(open); if (!open) setMultiMode("menu"); }}>
+      <Dialog open={multiOpen} onOpenChange={handleCloseMulti}>
         <DialogContent className="bg-card border-primary/20 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-2xl font-display text-primary flex items-center gap-2">
@@ -280,20 +294,12 @@ export default function Home() {
               <motion.div key="create" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-4 py-2">
                 <div className="space-y-2">
                   <label className="text-base font-bold text-muted-foreground uppercase tracking-wider">Naziv sobe</label>
-                  <Input
-                    value={roomName}
-                    onChange={(e) => setRoomName(e.target.value)}
-                    placeholder="Moja soba"
-                    className="h-14 text-xl font-bold bg-background border-primary/40 text-center"
-                    maxLength={20}
-                  />
+                  <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="Moja soba"
+                    className="h-14 text-xl font-bold bg-background border-primary/40 text-center" maxLength={20} />
                 </div>
                 <p className="text-sm text-muted-foreground text-center">Kod sobe bit će automatski generiran.</p>
-                <Button
-                  className="w-full h-14 text-xl font-black rounded-xl gap-2"
-                  onClick={handleCreateRoom}
-                  disabled={createSession.isPending || !roomName.trim()}
-                >
+                <Button className="w-full h-14 text-xl font-black rounded-xl gap-2" onClick={handleCreateRoom}
+                  disabled={createSession.isPending || !roomName.trim()}>
                   <Play className="w-5 h-5 fill-current" />
                   {createSession.isPending ? "Stvaranje..." : "Stvori sobu"}
                 </Button>
@@ -305,19 +311,11 @@ export default function Home() {
               <motion.div key="join" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-4 py-2">
                 <div className="space-y-2">
                   <label className="text-base font-bold text-muted-foreground uppercase tracking-wider">Kod sobe</label>
-                  <Input
-                    value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    placeholder="ABCDEF"
-                    className="h-14 text-center text-2xl font-black tracking-widest bg-background border-primary/40"
-                    maxLength={6}
-                  />
+                  <Input value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} placeholder="ABCDEF"
+                    className="h-14 text-center text-2xl font-black tracking-widest bg-background border-primary/40" maxLength={6} />
                 </div>
-                <Button
-                  className="w-full h-14 text-xl font-black rounded-xl gap-2"
-                  onClick={handleJoinRoom}
-                  disabled={joinSession.isPending || joinCode.length < 4}
-                >
+                <Button className="w-full h-14 text-xl font-black rounded-xl gap-2" onClick={handleJoinRoom}
+                  disabled={joinSession.isPending || joinCode.length < 4}>
                   <LogIn className="w-5 h-5" />
                   {joinSession.isPending ? "Pridruživanje..." : "Pridruži se"}
                 </Button>
@@ -350,12 +348,12 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <Button
-                  className="w-full h-14 text-xl font-black rounded-xl gap-2"
-                  onClick={handleStartGame}
-                >
+                <Button className="w-full h-14 text-xl font-black rounded-xl gap-2" onClick={handleStartGame}>
                   <Play className="w-5 h-5 fill-current" />
                   Kreni s igrom!
+                </Button>
+                <Button variant="ghost" size="sm" className="text-muted-foreground text-xs" onClick={() => { clearSession(); setMultiMode("menu"); setSessionCode(""); }}>
+                  Napusti sobu
                 </Button>
               </motion.div>
             )}

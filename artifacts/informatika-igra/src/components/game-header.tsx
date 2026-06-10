@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Lightbulb, Star, Home } from "lucide-react";
+import { ArrowLeft, Lightbulb, Star } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 
@@ -15,16 +15,10 @@ export function GameHeader({ title, score, onHint, hintCost = 5 }: GameHeaderPro
 
   return (
     <div className="flex items-center justify-between p-4 bg-card/80 backdrop-blur border-b border-border/50 gap-2">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => setLocation("/lobby")} className="gap-2 font-bold text-base">
-          <ArrowLeft className="w-5 h-5" />
-          Natrag
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => setLocation("/")} className="gap-1 font-bold text-muted-foreground hover:text-foreground">
-          <Home className="w-4 h-4" />
-          Početna
-        </Button>
-      </div>
+      <Button variant="ghost" size="sm" onClick={() => setLocation("/lobby")} className="gap-2 font-bold text-base">
+        <ArrowLeft className="w-5 h-5" />
+        Natrag
+      </Button>
 
       <h1 className="text-xl font-display font-black text-primary">{title}</h1>
 

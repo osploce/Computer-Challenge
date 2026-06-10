@@ -1,25 +1,33 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ESCAPE_PUZZLES } from "@/data/game-content";
 import { Celebration, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
 import { Lock, Unlock, CheckCircle, XCircle, Key } from "lucide-react";
+import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-state";
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
 }
 
 const LABELS = ["A", "B", "C", "D"];
+const LEVEL = "escape_room";
 
 export function EscapeRoomGame({ onScore }: Props) {
-  const [currentPuzzle, setCurrentPuzzle] = useState(0);
-  const [score, setScore] = useState(0);
+  const saved = useMemo(() => loadGameState<{ currentPuzzle: number; solvedPuzzles: number[]; score: number }>(LEVEL), []);
+
+  const [currentPuzzle, setCurrentPuzzle] = useState(saved?.currentPuzzle ?? 0);
+  const [score, setScore] = useState(saved?.score ?? 0);
   const [selected, setSelected] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
   const [hints, setHints] = useState<string[]>([]);
-  const [solvedPuzzles, setSolvedPuzzles] = useState<number[]>([]);
+  const [solvedPuzzles, setSolvedPuzzles] = useState<number[]>(saved?.solvedPuzzles ?? []);
+
+  useEffect(() => {
+    saveGameState(LEVEL, { currentPuzzle, solvedPuzzles, score });
+  }, [currentPuzzle, solvedPuzzles, score]);
 
   const puzzle = ESCAPE_PUZZLES[currentPuzzle];
 
@@ -40,6 +48,7 @@ export function EscapeRoomGame({ onScore }: Props) {
 
   const handleNext = () => {
     if (currentPuzzle + 1 >= ESCAPE_PUZZLES.length) {
+      clearGameState(LEVEL);
       setShowComplete(true);
       onScore(score, true);
     } else {
@@ -58,11 +67,25 @@ export function EscapeRoomGame({ onScore }: Props) {
   return (
     <div className="flex flex-col h-full">
       <GameHeader title="Escape Room" score={score} onHint={handleHint} />
-      <Celebration show={showCelebration} message="Točno!" points={10} onDone={() => { setShowCelebration(false); if (currentPuzzle + 1 >= ESCAPE_PUZZLES.length) { setShowComplete(true); onScore(score + 10, true); } else handleNext(); }} />
+      <Celebration
+        show={showCelebration}
+        message="Točno!"
+        points={10}
+        onDone={() => {
+          setShowCelebration(false);
+          if (currentPuzzle + 1 >= ESCAPE_PUZZLES.length) {
+            clearGameState(LEVEL);
+            setShowComplete(true);
+            onScore(score + 10, true);
+          } else {
+            handleNext();
+          }
+        }}
+      />
       <LevelCompleteOverlay show={showComplete} score={score} onContinue={() => setShowComplete(false)} />
 
       <div className="flex-1 flex flex-col gap-5 p-4 max-w-xl mx-auto w-full">
-        {/* Progress steps */}
+        {/* Progress */}
         <div className="flex items-center gap-1">
           {ESCAPE_PUZZLES.map((_, i) => (
             <div key={i} className="flex-1 flex items-center gap-1">
@@ -98,10 +121,10 @@ export function EscapeRoomGame({ onScore }: Props) {
               <h2 className="text-2xl font-display font-black text-white">{puzzle.title}</h2>
             </div>
 
-            <div className="bg-card/80 border-2 border-accent/30 rounded-2xl p-5 space-y-4">
+            <div className="bg-card border-2 border-accent/40 rounded-2xl p-5 space-y-4">
               <p className="text-foreground/90 text-base font-bold">{puzzle.description}</p>
-              <div className="bg-background/80 border border-border/50 rounded-xl p-5 text-center">
-                <p className="text-3xl font-mono font-black text-accent tracking-widest">{puzzle.content}</p>
+              <div className="bg-background border-2 border-primary/40 rounded-xl p-5 text-center shadow-inner">
+                <p className="text-4xl font-mono font-black text-accent tracking-widest">{puzzle.content}</p>
               </div>
               <p className="font-black text-white text-base">{puzzle.question}</p>
             </div>
@@ -110,42 +133,47 @@ export function EscapeRoomGame({ onScore }: Props) {
               <div className="space-y-1">
                 {hints.map((h, i) => (
                   <motion.div key={i} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-                    className="bg-accent/10 border border-accent/30 rounded-xl px-4 py-3 text-sm text-accent font-bold"
-                  >
+                    className="bg-accent/10 border border-accent/30 rounded-xl px-4 py-3 text-sm text-accent font-bold">
                     💡 Savjet {i + 1}: {h}
                   </motion.div>
                 ))}
               </div>
             )}
 
+            {/* Answer options — large, high-contrast */}
             <div className="grid grid-cols-2 gap-3">
               {puzzle.options.map((opt, idx) => {
                 const isCorrect = idx === puzzle.correct;
                 const isSelected = idx === selected;
-                let cls = "p-4 rounded-2xl border-2 font-bold text-base transition-all text-left ";
-                if (!answered) cls += "border-border/50 bg-card/50 hover:border-primary/70 hover:bg-primary/10 cursor-pointer active:scale-95";
-                else if (isCorrect) cls += "border-green-400 bg-green-500/20 text-green-300";
-                else if (isSelected) cls += "border-destructive bg-destructive/20 text-destructive";
-                else cls += "border-border/30 bg-card/30 text-muted-foreground/50";
+                let cls = "p-5 rounded-2xl border-3 font-bold text-base text-left transition-all ";
+                if (!answered) {
+                  cls += "border-[3px] border-white/30 bg-card/80 hover:border-primary hover:bg-primary/20 cursor-pointer active:scale-95 shadow-md hover:shadow-primary/30";
+                } else if (isCorrect) {
+                  cls += "border-[3px] border-green-400 bg-green-500/25 text-green-300 shadow-lg shadow-green-500/20";
+                } else if (isSelected) {
+                  cls += "border-[3px] border-destructive bg-destructive/25 text-destructive shadow-lg shadow-destructive/20";
+                } else {
+                  cls += "border-[3px] border-border/20 bg-card/30 text-muted-foreground/50";
+                }
 
                 return (
                   <motion.button
                     key={idx}
-                    whileHover={!answered ? { scale: 1.02 } : {}}
-                    whileTap={!answered ? { scale: 0.98 } : {}}
+                    whileHover={!answered ? { scale: 1.03 } : {}}
+                    whileTap={!answered ? { scale: 0.97 } : {}}
                     className={cls}
                     onClick={() => handleAnswer(idx)}
                   >
                     <div className="flex items-center gap-3">
-                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm flex-shrink-0 ${
-                        !answered ? "bg-muted/60" :
-                        isCorrect ? "bg-green-500/30 text-green-300" :
-                        isSelected ? "bg-destructive/30 text-destructive" :
+                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${
+                        !answered ? "bg-white/20 text-white" :
+                        isCorrect ? "bg-green-500/40 text-green-300" :
+                        isSelected ? "bg-destructive/40 text-destructive" :
                         "bg-muted/30"
                       }`}>{LABELS[idx]}</span>
-                      <span>{opt}</span>
-                      {answered && isCorrect && <CheckCircle className="w-4 h-4 text-green-400 ml-auto flex-shrink-0" />}
-                      {answered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-destructive ml-auto flex-shrink-0" />}
+                      <span className="font-bold text-sm leading-tight">{opt}</span>
+                      {answered && isCorrect && <CheckCircle className="w-5 h-5 text-green-400 ml-auto flex-shrink-0" />}
+                      {answered && isSelected && !isCorrect && <XCircle className="w-5 h-5 text-destructive ml-auto flex-shrink-0" />}
                     </div>
                   </motion.button>
                 );

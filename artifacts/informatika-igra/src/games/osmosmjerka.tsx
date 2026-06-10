@@ -1,9 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import { WORD_SEARCH_WORDS } from "@/data/game-content";
 import { Celebration, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
 import { CheckCircle } from "lucide-react";
+import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-state";
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
@@ -60,15 +61,27 @@ function buildGrid(words: string[]) {
   return { grid, placed };
 }
 
+const LEVEL = "osmosmjerka";
+
 export function OsmosmjerkaGame({ onScore }: Props) {
   const words = WORD_SEARCH_WORDS.map((w) => w.word);
-  const [{ grid, placed }] = useState(() => buildGrid(words));
+  const [{ grid, placed }] = useState(() => {
+    const saved = loadGameState<{ grid: string[][]; placed: { word: string; cells: [number, number][] }[] }>(LEVEL);
+    return saved?.grid ? { grid: saved.grid, placed: saved.placed } : buildGrid(words);
+  });
   const [selecting, setSelecting] = useState<[number, number][]>([]);
-  const [found, setFound] = useState<Set<string>>(new Set());
-  const [score, setScore] = useState(0);
+  const [found, setFound] = useState<Set<string>>(() => {
+    const saved = loadGameState<{ found: string[] }>(LEVEL);
+    return new Set(saved?.found ?? []);
+  });
+  const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
   const [hints, setHints] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    saveGameState(LEVEL, { grid, placed, found: [...found], score });
+  }, [found, score, grid, placed]);
 
   const foundCells = new Set<string>();
   placed.forEach(({ word, cells }) => {
@@ -116,7 +129,7 @@ export function OsmosmjerkaGame({ onScore }: Props) {
       setScore((s) => s + 10);
       setShowCelebration(true);
       if (newFound.size === words.length) {
-        setTimeout(() => { setShowComplete(true); onScore(score + 10, true); }, 1500);
+        setTimeout(() => { clearGameState(LEVEL); setShowComplete(true); onScore(score + 10, true); }, 1500);
       }
     }
     setSelecting([]);

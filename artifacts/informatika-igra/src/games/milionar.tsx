@@ -1,27 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MILIONAR_QUESTIONS } from "@/data/game-content";
 import { Celebration, WrongAnimation, LevelCompleteOverlay } from "@/components/celebration";
 import { GameHeader } from "@/components/game-header";
 import { Trophy, Zap, Users, HelpCircle } from "lucide-react";
+import { loadGameState, saveGameState, clearGameState } from "@/hooks/use-game-state";
 
 interface Props {
   onScore: (points: number, completed: boolean) => void;
 }
 
+const LEVEL = "milionar";
+
 export function MilionarGame({ onScore }: Props) {
-  const [currentQ, setCurrentQ] = useState(0);
-  const [score, setScore] = useState(0);
+  const [currentQ, setCurrentQ] = useState(() => loadGameState<{ currentQ: number }>(LEVEL)?.currentQ ?? 0);
+  const [score, setScore] = useState(() => loadGameState<{ score: number }>(LEVEL)?.score ?? 0);
   const [eliminated, setEliminated] = useState<Set<number>>(new Set());
   const [showCelebration, setShowCelebration] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
   const [gameOver, setGameOver] = useState(false);
-  const [lifelines, setLifelines] = useState({ fiftyFifty: true, hint: true, audience: true });
+  const [lifelines, setLifelines] = useState(() => {
+    const saved = loadGameState<{ lifelines: { fiftyFifty: boolean; hint: boolean; audience: boolean } }>(LEVEL);
+    return saved?.lifelines ?? { fiftyFifty: true, hint: true, audience: true };
+  });
   const [audienceData, setAudienceData] = useState<number[] | null>(null);
   const [answered, setAnswered] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hints, setHints] = useState<string[]>([]);
+
+  useEffect(() => {
+    saveGameState(LEVEL, { currentQ, score, lifelines });
+  }, [currentQ, score, lifelines]);
 
   const question = MILIONAR_QUESTIONS[currentQ];
   const LABELS = ["A", "B", "C", "D"];
@@ -47,6 +57,7 @@ export function MilionarGame({ onScore }: Props) {
 
   const handleNext = () => {
     if (currentQ + 1 >= MILIONAR_QUESTIONS.length) {
+      clearGameState(LEVEL);
       setShowComplete(true);
       onScore(score, true);
     } else {
