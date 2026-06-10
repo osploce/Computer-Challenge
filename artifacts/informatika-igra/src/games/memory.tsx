@@ -50,12 +50,8 @@ export function MemoryGame({ onScore, paused, onPauseToggle, elapsed }: Props) {
 
   const [cards, setCards] = useState<Card[]>(buildCards);
 
-  // 5-second preview on first mount
+  // Always show 5-second preview on mount so cards can be memorised
   useEffect(() => {
-    const savedCards = loadGameState<{ cards: Card[] }>(LEVEL)?.cards;
-    // Only preview if this is a fresh game (no saved state or first open)
-    if (savedCards) { setPreviewing(false); return; }
-
     previewIntervalRef.current = setInterval(() => {
       setPreviewCountdown((c) => c - 1);
     }, 1000);
